@@ -50,4 +50,53 @@ describe('generateSitemapXml', () => {
 
     writeSpy.mockRestore()
   })
+
+  it('deduplicates colliding slugs, keeping the newest lastmod per loc', () => {
+    const writeSpy = jest.spyOn(fs, 'writeFileSync').mockImplementation(() => {})
+
+    generateSitemapXml({
+      NOTION_CONFIG: {
+        LINK: 'https://example.com/'
+      },
+      allPages: [
+        {
+          slug: '',
+          publishDay: '2023-03-23'
+        },
+        {
+          slug: 'archive',
+          publishDay: '2021-07-02'
+        },
+        {
+          slug: 'links',
+          publishDay: '2023-03-23'
+        },
+        {
+          slug: 'links',
+          publishDay: '2022-04-08'
+        },
+        {
+          slug: 'hello-world',
+          publishDay: '2026-02-20'
+        }
+      ]
+    })
+
+    expect(writeSpy).toHaveBeenCalledTimes(2)
+
+    const xml = writeSpy.mock.calls[0][1]
+    const countLoc = loc =>
+      xml.split(`<loc>${loc}</loc>`).length - 1
+    // 空 slug 撞首页、archive 撞内置路由、同名 links：各只出现一次
+    expect(countLoc('https://example.com')).toBe(1)
+    expect(countLoc('https://example.com/archive')).toBe(1)
+    expect(countLoc('https://example.com/links')).toBe(1)
+    expect(countLoc('https://example.com/hello-world')).toBe(1)
+    // 同名 slug 保留最新 lastmod
+    expect(xml).toContain(
+      '<loc>https://example.com/links</loc>\n    <lastmod>2023-03-23</lastmod>'
+    )
+
+    writeSpy.mockRestore()
+  })
 })
