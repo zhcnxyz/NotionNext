@@ -99,6 +99,7 @@ const Hero = props => {
 
       <LazyImage
         priority
+        responsiveSizes='100vw'
         id='header-cover'
         alt={siteInfo?.title}
         src={siteInfo?.pageCover}

@@ -47,8 +47,10 @@ class MyDocument extends Document {
     return (
       <Html lang={BLOG.LANG}>
         <Head>
-          <link rel='preconnect' href='https://images.unsplash.com' />
-          <link rel='dns-prefetch' href='//images.unsplash.com' />
+          {/* 封面/文章图都经 notion.so 代理并 302 到 img.notionusercontent.com，
+              预连这两个域名；图片请求无 CORS，preconnect 不能带 crossOrigin */}
+          <link rel='preconnect' href='https://www.notion.so' />
+          <link rel='preconnect' href='https://img.notionusercontent.com' />
 
           {/* 预加载字体 */}
           {BLOG.FONT_AWESOME && (
@@ -58,20 +60,6 @@ class MyDocument extends Document {
                   <link
                     rel='preload'
                     href='/vendor/fontawesome/webfonts/fa-solid-900.woff2'
-                    as='font'
-                    type='font/woff2'
-                    crossOrigin='anonymous'
-                  />
-                  <link
-                    rel='preload'
-                    href='/vendor/fontawesome/webfonts/fa-regular-400.woff2'
-                    as='font'
-                    type='font/woff2'
-                    crossOrigin='anonymous'
-                  />
-                  <link
-                    rel='preload'
-                    href='/vendor/fontawesome/webfonts/fa-brands-400.woff2'
                     as='font'
                     type='font/woff2'
                     crossOrigin='anonymous'

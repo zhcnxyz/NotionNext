@@ -34,8 +34,12 @@ export default function LazyImage({
   onLoad,
   onClick,
   style,
-  loading
+  loading,
+  responsiveSizes
 }) {
+  // 全宽封面图响应式规格：srcSet 与 preload 的 imageSrcSet 必须一致，
+  // 否则预加载会下错规格造成双下载
+  const responsiveSrcSet = responsiveSizes ? buildResponsiveSrcSet(src) : null
   const maxWidth = siteConfig('IMAGE_COMPRESS_WIDTH')
   const targetImageWidth = getTargetImageWidth(width, maxWidth)
   const defaultPlaceholderSrc = siteConfig('IMG_LAZY_LOAD_PLACEHOLDER')
@@ -83,6 +87,13 @@ export default function LazyImage({
       if (imageRef.current) {
         imageRef.current.classList.remove('lazy-image-placeholder')
       }
+    }
+
+    // 响应式封面由浏览器按 srcSet 选规格，不要再用 JS 预加载单规格图覆盖，
+    // 否则会和 preload/srcSet 选中的规格重复下载
+    if (priority && responsiveSrcSet) {
+      setImageLoaded(true)
+      return
     }
 
     // 如果是优先级图片，直接加载
@@ -150,6 +161,7 @@ export default function LazyImage({
     src,
     targetImageWidth,
     priority,
+    responsiveSrcSet,
     defaultPlaceholderSrc,
     fallbackSrc,
     handleImageError,
@@ -174,6 +186,10 @@ export default function LazyImage({
     onClick,
     // 性能优化属性
     loading: priority ? 'eager' : loading || 'lazy',
+    ...(responsiveSrcSet && {
+      srcSet: responsiveSrcSet,
+      sizes: responsiveSizes
+    }),
     decoding: 'async',
     // 现代图片格式支持
     ...(siteConfig('WEBP_SUPPORT') && { 'data-webp': true }),
@@ -200,13 +216,50 @@ export default function LazyImage({
           <link
             rel='preload'
             as='image'
-            href={adjustImgSize(src, targetImageWidth)}
+            href={
+              responsiveSrcSet
+                ? setImageWidthParam(src, 1080)
+                : adjustImgSize(src, targetImageWidth)
+            }
+            {...(responsiveSrcSet && {
+              imageSrcSet: responsiveSrcSet,
+              imageSizes: responsiveSizes
+            })}
             fetchpriority='high'
           />
         </Head>
       )}
     </>
   )
+}
+
+/**
+ * 把 Notion 图片代理 URL 的 width 参数改成指定规格，只动 width，
+ * 不碰 table/id/t 等签名参数
+ */
+const setImageWidthParam = (src, width) =>
+  src.replace(/([?&]width=)\d+/, `$1${width}`)
+
+/**
+ * 全宽封面的响应式 srcSet。Notion 图片代理的 width 是规格档位而非实际像素：
+ * 实测 width=640 返回 1024px（约 49KB）、width=1080 返回 1920px（约 154KB），
+ * 描述符按实际像素写，浏览器按 sizes×DPR 选档才不会选错。
+ * 原图规格不足 1080 时不生成，避免无谓放大请求。
+ */
+const buildResponsiveSrcSet = src => {
+  const match = src?.match(/[?&]width=(\d+)/)
+  if (!match || Number(match[1]) < 1080) {
+    return null
+  }
+  return [
+    [640, 1024],
+    [1080, 1920]
+  ]
+    .map(
+      ([width, actualWidth]) =>
+        `${setImageWidthParam(src, width)} ${actualWidth}w`
+    )
+    .join(', ')
 }
 
 /**
