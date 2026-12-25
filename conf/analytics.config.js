@@ -2,7 +2,7 @@
  * 站点统计插件
  */
 module.exports = {
-  ANALYTICS_VERCEL: process.env.NEXT_PUBLIC_ANALYTICS_VERCEL || false, // vercel自带的统计 https://vercel.com/docs/concepts/analytics/quickstart https://github.com/notionnext-org/NotionNext/issues/897
+  ANALYTICS_VERCEL: false, // 本站托管在 Cloudflare Pages，Vercel 统计脚本 /_vercel/insights/script.js 不存在、每页 404；硬编码关闭，忽略环境变量 NEXT_PUBLIC_ANALYTICS_VERCEL（原值 true 是 404 来源） // vercel自带的统计 https://vercel.com/docs/concepts/analytics/quickstart https://github.com/notionnext-org/NotionNext/issues/897
   ANALYTICS_BUSUANZI_ENABLE:
     process.env.NEXT_PUBLIC_ANALYTICS_BUSUANZI_ENABLE || true, // 展示网站阅读量、访问数
   // 不蒜子 / 兼容实现的脚本地址，官方 busuanzi.ibruce.info 自 2024 年起

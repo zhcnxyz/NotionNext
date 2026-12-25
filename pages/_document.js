@@ -92,6 +92,15 @@ class MyDocument extends Document {
 
           {/* 预先设置深色模式，避免闪烁 */}
           <script dangerouslySetInnerHTML={{ __html: darkModeScript }} />
+
+          {/* Cloudflare Web Analytics 手动 beacon（与原 zone 自动注入同一 site，
+              历史数据连续）。自动注入已关闭，避免 p-crm/status 等内部子域
+              混入博客统计；此 snippet 只随博客页面下发。token 本就公开在页面源码中。 */}
+          <script
+            type='module'
+            src='https://static.cloudflareinsights.com/beacon.min.js'
+            data-cf-beacon='{"token": "a1b6db55d1c148709bf3d72ebbd18b47"}'
+          />
         </Head>
 
         <body>
